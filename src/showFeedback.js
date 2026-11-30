@@ -1,6 +1,7 @@
 import { Logger } from "./logging";
 
-const FEEDBACK_URL = "https://supportive-ide.github.io/symptom-feedback";
+// const FEEDBACK_URL = "https://supportive-ide.github.io/symptom-feedback";
+const FEEDBACK_URL = "./ext-resource/"
 
 /**
  * Load the external feedback URL into the feedback pane
@@ -12,7 +13,19 @@ const FEEDBACK_URL = "https://supportive-ide.github.io/symptom-feedback";
 export const loadFeedback = (feedbackPane, urlParams, feedbackAnimator, feedbackStatus) => {
     const iframe = document.createElement("iframe");
     iframe.setAttribute("src", `${FEEDBACK_URL}${urlParams}&log=${Logger.isActive()}`)
-    console.log("Requesting", `${FEEDBACK_URL}${urlParams}&log=${Logger.isActive()}`)
+    // console.log("Requesting", `${FEEDBACK_URL}${urlParams}&log=${Logger.isActive()}`)
+    // fetch(`${FEEDBACK_URL}${urlParams}&log=${Logger.isActive()}`)
+    //     .then(resp => resp.text())
+    //     .then(html => {
+    //         while (feedbackPane.childElementCount > 0) {
+    //             feedbackPane.removeChild(feedbackPane.firstChild);
+    //         }
+    //         const feedback = document.createElement("article");
+    //         let htmlParsed = html.replaceAll('src="/', `src="${FEEDBACK_URL}`).replaceAll('href="/', `href="${FEEDBACK_URL}`);
+    //         feedback.innerHTML = htmlParsed;
+    //         feedbackPane.appendChild(feedback);
+    //     })
+    //     .catch(err => console.log(err));
     while (feedbackPane.childElementCount > 0) {
         feedbackPane.removeChild(feedbackPane.firstChild);
     }
