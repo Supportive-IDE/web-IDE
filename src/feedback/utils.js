@@ -176,4 +176,26 @@ export const createP = contents => {
     p.innerHTML = contents;
     return p;
 }
+
+export const createH1 = contents => {
+    const h1 = document.createElement("h1");
+    h1.innerHTML = contents;
+    return h1;
+}
+
+export const createH2 = contents => {
+    const h2 = document.createElement("h2");
+    h2.innerHTML = contents;
+    return h2;
+}
+
+export const createUl = items => {
+    const ul = document.createElement("ul");
+    for (const item of items) {
+        const li = document.createElement("li");
+        li.innerHTML = item;
+        ul.appendChild(li);
+    }
+    return ul;
+}
 //#endregion

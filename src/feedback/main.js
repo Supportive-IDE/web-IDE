@@ -1,6 +1,7 @@
 import { assignCompares } from "./miscons/assignCompares";
 import { colonAssigns } from "./miscons/colonAssigns";
-import { ASSIGN_COMPARES, COLON_ASSIGNS, MISCON } from "./utils";
+import { compareMultipleWithOr } from "./miscons/compareMultipleWithOr";
+import { ASSIGN_COMPARES, COLON_ASSIGNS, COMPARE_MULTIPLE_WITH_OR, MISCON } from "./utils";
 
 export function showFeedback(searchParams) {
     switch (searchParams.get(MISCON)) {
@@ -8,6 +9,8 @@ export function showFeedback(searchParams) {
             return assignCompares(searchParams);
         case COLON_ASSIGNS:
             return colonAssigns(searchParams);
+        case COMPARE_MULTIPLE_WITH_OR:
+            return compareMultipleWithOr(searchParams);
         default:
             console.log(searchParams.get(MISCON), "not ready yet");
             const gen = document.createElement("div");
