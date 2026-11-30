@@ -1,7 +1,7 @@
 import { Logger } from "./logging";
 
-// const FEEDBACK_URL = "https://supportive-ide.github.io/symptom-feedback";
-const FEEDBACK_URL = "./ext-resource/"
+const FEEDBACK_URL = "https://supportive-ide.github.io/symptom-feedback";
+// const FEEDBACK_URL = "./ext-resource/"
 
 /**
  * Load the external feedback URL into the feedback pane
