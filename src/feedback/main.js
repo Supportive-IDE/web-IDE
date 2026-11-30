@@ -1,11 +1,13 @@
-import { miniIDE } from "./miniIDE"
 import { assignCompares } from "./miscons/assignCompares";
-import { ASSIGN_COMPARES, MISCON } from "./utils";
+import { colonAssigns } from "./miscons/colonAssigns";
+import { ASSIGN_COMPARES, COLON_ASSIGNS, MISCON } from "./utils";
 
 export function showFeedback(searchParams) {
     switch (searchParams.get(MISCON)) {
         case ASSIGN_COMPARES:
             return assignCompares(searchParams);
+        case COLON_ASSIGNS:
+            return colonAssigns(searchParams);
         default:
             console.log(searchParams.get(MISCON), "not ready yet");
             const gen = document.createElement("div");
@@ -14,8 +16,4 @@ export function showFeedback(searchParams) {
             return gen;
     }
 
-    // const newElement = document.createElement("div");
-    // newElement.id = 'test-editor';
-    // MiniIDE(newElement);
-    // return newElement;
 }

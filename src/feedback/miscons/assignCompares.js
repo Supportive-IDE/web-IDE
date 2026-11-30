@@ -7,7 +7,7 @@ export const assignCompares = misconInfo => {
     const parentText = getParamValue("parentText", "", misconInfo);
 
     const newElem = document.createElement("div");
-    newElem.classList.add("guidance")
+    newElem.classList.add("guidance");
     newElem.innerHTML = `
         <h1>Use ${codeInline("==")} to check equality</h1>
         <p>It looks like you are checking if two or more values are equal on line ${lineNumber}.</p>
