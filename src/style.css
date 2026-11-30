@@ -6,6 +6,9 @@
 /** default colour scheme = dark **/
 :root {
     font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
+    --font-mono: ui-monospace, Menlo, Monaco, "Cascadia Mono", "Segoe UI Mono",
+    "Roboto Mono", "Oxygen Mono", "Ubuntu Monospace", "Source Code Pro",
+    "Fira Mono", "Droid Sans Mono", "Courier New", monospace;
     line-height: 1.5;
     font-weight: 400;
 
@@ -181,7 +184,7 @@ button:focus {
     border-right: solid 1px var(--border-color);
 }
 
-#run, #stop {
+#run, #stop, .mini-run {
     background: var(--gradient);
     border: 0;
     padding: 0;
@@ -196,20 +199,20 @@ button:focus {
     margin-left: 0.4em;
 }
 
-#run:hover, #stop:hover {
+#run:hover, #stop:hover, .mini-run:hover {
     background: var(--gradient-hover);
 }
 
-#run:focus, #stop:focus {
+#run:focus, #stop:focus, .mini-run:focus {
     outline: var(--outline);
     background: var(--gradient-hover);
 }
 
-#run:disabled, #stop:disabled {
+#run:disabled, #stop:disabled, .mini-run:disabled {
     background: var(--gradient-disabled);
 }
 
-#run-icon {
+#run-icon, .mini-run-icon {
     width: 0; 
     height: 0; 
     border-top: 5px solid transparent;
@@ -225,14 +228,14 @@ button:focus {
     border: 4px solid white;
 }
 
-#output {
+#output, .output {
     padding: 1em;
     line-height: 1.2em;
     font-family: monospace;
     border-bottom: solid 1px var(--border-color);
 }
 
-#output > p {
+#output > p, .output > p {
     padding: 0;
     margin: 0;
 }
@@ -247,9 +250,17 @@ button:focus {
     border: none;
 }
 
+#feedback {
+    padding-top: 30px;
+}
+
 #feedback-status {
     font-size: 0.8em;
     font-style: italic;
+}
+
+.guidance {
+    padding: 1em;
 }
 
 dialog {
@@ -285,4 +296,151 @@ dialog button.confirm:hover {
 
 dialog[open]::backdrop {
     background: var(--gradient-transparency);
+}
+
+/* Mini IDEs for interactive feedback */
+/** PrismJS overrides **/
+pre {
+  width: 100%;
+  background-color: var(--background-color) !important; 
+  border: solid 1px var(--border-color);
+  padding: 0.5em;
+}
+
+code {
+  background-color: var(--background-color) !important;
+}
+
+.token, .language-python {
+  text-shadow: none !important;
+  color: #289dc8 !important;
+}
+
+.language-python:not(:has(span)), .token.punctuation {
+  color: var(--foreground) !important;
+}
+
+.token.keyword {
+  color: #8959A8 !important;
+}
+
+.token.builtin, .token.function {
+  color: #4271AE !important;
+}
+
+.token.class-name {
+  color: #C99E00 !important;
+}
+
+.token.boolean, .token.number {
+  color: #F5871F !important;
+}
+
+.token.string, .token.char, .token.symbol {
+  color: #718C00 !important;
+}
+
+.token.operator {
+  color: #3E999F !important;
+  background: transparent !important;
+}
+
+.token.variable, .token.constant, .token.property {
+  color: #289dc8 !important;
+}
+
+.token.comment {
+  color: #8E908C !important;
+}
+
+@media (prefers-color-scheme: dark) {
+  .token, .language-python {
+    text-shadow: none !important;
+    color: #289dc8 !important;
+  }
+
+  .token.keyword {
+    color: #b54df7 !important;
+  }
+  
+  .token.builtin, .token.function {
+    color: #5d93d9 !important;
+  }
+  
+  .token.class-name {
+    color: #e8b809 !important;
+  }
+  
+  .token.boolean, .token.number {
+    color: #F5871F !important;
+  }
+  
+  .token.string, .token.char, .token.symbol {
+    color: #71d111 !important;
+  }
+  
+  .token.operator {
+    color: #45a9b0 !important;
+  }
+  
+  .token.variable, .token.constant, .token.property {
+    color: #42c5f5 !important;
+  }
+  
+  .token.comment {
+    color: #8E908C !important;
+  }
+}
+
+/** End PrismJS overrides **/
+.miniIDE {
+    width: 100%;
+    display:flex;
+    flex-wrap: wrap;
+    margin-top: 1em;
+}
+
+.codeEditor {
+    border: 1px solid var(--border-color);
+    flex:1 1 auto;
+    margin-top:0;
+    max-height:80vh;
+    position:relative;
+    overflow: scroll;
+    min-width: 400px;
+    width: 100%;
+}
+
+.code {
+  font-weight: 700;
+  font-family: var(--font-mono);
+}
+
+.buttons {
+    padding: 0.6em;
+    display: flex;
+    justify-content: flex-end;
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    z-index: 100;
+}
+
+#runButton {
+    margin-right: 6px;
+}
+
+.output {
+    font-family: var(--font-mono);
+    border: solid 1px var(--border-color);
+    padding: 1rem;
+    min-width: 400px;
+    max-height: 400px;
+    width: 100%;
+    overflow: scroll;
+    font-size: 0.8em;
+}
+
+.output div {
+    padding-bottom: 0.4em;
 }

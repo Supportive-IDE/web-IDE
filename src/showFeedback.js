@@ -1,4 +1,5 @@
 import { Logger } from "./logging";
+import { showFeedback } from "./feedback/main";
 
 const FEEDBACK_URL = "https://supportive-ide.github.io/symptom-feedback";
 // const FEEDBACK_URL = "./ext-resource/"
@@ -29,7 +30,9 @@ export const loadFeedback = (feedbackPane, urlParams, feedbackAnimator, feedback
     while (feedbackPane.childElementCount > 0) {
         feedbackPane.removeChild(feedbackPane.firstChild);
     }
-    feedbackPane.appendChild(iframe);
+    // feedbackPane.appendChild(iframe);
+    // feedbackPane.innerHTML = showFeedback("<p>Hello</p>")
+    feedbackPane.appendChild(showFeedback(new URLSearchParams(urlParams)))
 
     if (feedbackAnimator) {
         feedbackAnimator.classList.add("feedback-active");
