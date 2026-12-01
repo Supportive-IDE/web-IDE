@@ -1,10 +1,28 @@
-import { codeBlock, codeInline } from "../codeDisplay";
+import { codeInline, createCodeBlock } from "../codeDisplay";
 import { miniIDE } from "../miniIDE";
-import { BOOL, findAndConvertUrlParam, LINE_NUMBER, UNDEFINED, NONE, UNKNOWN, NA, NOT_PARSED, INVALID, createP, createH2, createUl } from "../utils";
+import { BOOL, findAndConvertUrlParam, LINE_NUMBER, UNDEFINED, NONE, UNKNOWN, NA, NOT_PARSED, INVALID, createP, createH2, createUl, createH3 } from "../utils";
 
 
+/**
+ * Helper function to determine if the problem code is trying to check if multiple values are equal
+ * @param {string} text 
+ * @returns {boolean}
+ */
 const isEqualityCheck = text => text.indexOf("==") > 0 || (text.indexOf("is") > 0 && text.indexOf("is not") === -1);
+
+/**
+ * Helper function to determine if the problem code is trying to check if multiple values are NOT equal
+ * @param {string} text 
+ * @returns {boolean}
+ */
 const isInequalityCheck = text => text.indexOf("1=") > 0 || text.indexOf("is not") > 0;
+
+/**
+ * Helper function to determine if the confirmed boolean expression comes at the start of the parent text
+ * @param {string} text 
+ * @param {*} operators 
+ * @returns {boolean}
+ */
 const isLeftToRight = (text, operators) => {
     for (const op of operators) {
         const opIndex = text.indexOf(op);
@@ -115,80 +133,81 @@ export const compareMultipleWithOr = misconInfo => {
     const newElem = document.createElement("div");
     newElem.classList.add("guidance");
     newElem.appendChild(heading);
-    newElem.innerHTML += `
-        <p>If so, you will need to use different syntax.</p>
-        <p>Repeat the comparison for each value you want to check. For example, this is wrong:</p>
-        ${codeBlock(["# This statement will be True no matter the value of x", "x == 5 or 6"])}
-        <p>...this is right:</p>
-        ${codeBlock(["# This statement will be True or False, depending on the value of x","x == 5 or x == 6"])}
-        <hr />
-        ${
-            otherEntities.some(t => t.indexOf("Literal") >= 0) ?
-                `<h2>Why is ${codeInline(booleanExpressionText)} always ${codeInline("True")}?</h2>`
-                : `<h2>Why might ${codeInline(booleanExpressionText)} always be ${codeInline("True")}?</h2>`
-        }
-        <p>Python expects the expressions on either side of an ${codeInline("or")} to be <strong>boolean</strong> (${codeInline("True")} or ${codeInline("False")}).</p>
-    `
-    const createCustomExplanation = () => {
-        const displayBooleanExpressions = [];
-        const displayOtherExpressions = [];
-        for (const comp of comparisonTexts) {
-            displayBooleanExpressions.push(`${codeInline(comp)}`);
-        }
-        for (let i = 0; i < otherTypes.length; i++) {
-            if (otherTypes[i] === BOOL) {
-                displayBooleanExpressions.push(`${codeInline(otherTexts[i])}`);
-            } else {
-                displayOtherExpressions.push(`${codeInline(otherTexts[i])} ${explainType(otherTypes[i])}`);
-            }
-        }
+    newElem.appendChild(createP(`If so, you will need to use different syntax.`));
+    newElem.appendChild(createP("Repeat the comparison for each value you want to check. For example, this is wrong:"));
+    newElem.appendChild(createCodeBlock(["# This statement will be True no matter the value of x", "x == 5 or 6"]));
+    newElem.appendChild(createP("...this is right:"));
+    newElem.appendChild(createCodeBlock(["# This statement will be True or False, depending on the value of x","x == 5 or x == 6"]));
+    newElem.appendChild(document.createElement("hr"));
 
-        if (displayBooleanExpressions.length > 0) {
-            return `
-                <p>In your code, these expressions are boolean:</p>
-                <ul>
-                    ${displayBooleanExpressions.map((val, i) => `<li>${val}</li>`).join("")}
-                </ul>
-                <p>But, these expressions are not:</p>
-                <ul>
-                    ${displayOtherExpressions.map((val, i) => `<li>${val}</li>`).join("")}
-                </ul>
-            `
+    if (otherEntities.some(t => t.indexOf("Literal") >= 0)) {
+        newElem.appendChild(createH2(`Why is ${codeInline(booleanExpressionText)} always ${codeInline("True")}?`));
+    } else {
+        newElem.appendChild(createH2(`Why might ${codeInline(booleanExpressionText)} always be ${codeInline("True")}?`));
+    }
+
+    newElem.appendChild(createP(`Python expects the expressions on either side of an ${codeInline("or")} to be <strong>boolean</strong> (${codeInline("True")} or ${codeInline("False")}).`));
+
+    const displayBooleanExpressions = [];
+    const displayOtherExpressions = [];
+    for (const comp of comparisonTexts) {
+        displayBooleanExpressions.push(`${codeInline(comp)}`);
+    }
+    for (let i = 0; i < otherTypes.length; i++) {
+        if (otherTypes[i] === BOOL) {
+            displayBooleanExpressions.push(`${codeInline(otherTexts[i])}`);
         } else {
-            return `
-                <p>In your code, these values are not boolean:</p>
-                <ul>
-                    ${displayOtherExpressions.map((val, i) => `<li>${val}</li>`).join("")}
-                </ul>
-            `
+            displayOtherExpressions.push(`${codeInline(otherTexts[i])} ${explainType(otherTypes[i])}`);
         }
     }
-    newElem.innerHTML += createCustomExplanation();
-    newElem.innerHTML += `
-        <p>When Python expects a boolean but finds something else, it uses the value&apos;s <strong>truthiness</strong> instead. Truthiness 
+
+    if (displayBooleanExpressions.length > 0) {
+        newElem.appendChild(createP("In your code, these expressions are boolean:"));
+        newElem.appendChild(createUl(displayBooleanExpressions));
+        newElem.appendChild(createP("But, these expressions are not:"));
+        // return `
+        //     <p>In your code, these expressions are boolean:</p>
+        //     <ul>
+        //         ${displayBooleanExpressions.map((val, i) => `<li>${val}</li>`).join("")}
+        //     </ul>
+        //     <p>But, these expressions are not:</p>
+        //     <ul>
+        //         ${displayOtherExpressions.map((val, i) => `<li>${val}</li>`).join("")}
+        //     </ul>
+        // `
+    } else {
+        newElem.appendChild(createP("In your code, these values are not boolean:"));
+        // return `
+        //     <p>In your code, these values are not boolean:</p>
+        //     <ul>
+        //         ${displayOtherExpressions.map((val, i) => `<li>${val}</li>`).join("")}
+        //     </ul>
+        // `
+    }
+    newElem.appendChild(createUl(displayOtherExpressions));
+    newElem.appendChild(createP(`When Python expects a boolean but finds something else, it uses the value&apos;s <strong>truthiness</strong> instead. Truthiness 
         is the name given to how Python decides if a value is ${codeInline("True")} or ${codeInline("False")} when it is used where a boolean 
-        is expected. <em>All</em> values in Python are either <strong>truthy</strong> or <strong>falsy</strong>.</p>
-        <p><strong>Truthy</strong> values become ${codeInline("True")} when used as a boolean. <strong>Falsy</strong> values become ${codeInline("False")} when used as a boolean.</p>
-        <ul>
-            <li>The number 0 is <strong>falsy</strong> but all other numbers are <strong>truthy</strong>.</li>
-            <li>An empty string is <strong>falsy</strong> but all other strings are <strong>truthy</strong>.</li>
-            <li>Lists, sets, tuples, and dictionaries <strong>falsy</strong> if empty but <strong>truthy</strong> if they have items.</li>
-            <li>${codeInline("None")}is <strong>falsy</strong>.</li>
-        </ul>
-        ${
-            otherTexts.length > 1 ?
-                `<p>If any of the values</p> ${otherTexts.map((t, i) => {
+        is expected. <em>All</em> values in Python are either <strong>truthy</strong> or <strong>falsy</strong>.`));
+    newElem.appendChild(createP(`<strong>Truthy</strong> values become ${codeInline("True")} when used as a boolean. <strong>Falsy</strong> values become ${codeInline("False")} when used as a boolean.`));
+    newElem.appendChild(createUl(["The number 0 is <strong>falsy</strong> but all other numbers are <strong>truthy</strong>.",
+        "An empty string is <strong>falsy</strong> but all other strings are <strong>truthy</strong>.",
+        "Lists, sets, tuples, and dictionaries <strong>falsy</strong> if empty but <strong>truthy</strong> if they have items.",
+        `${codeInline("None")}is <strong>falsy</strong>.`]));
+    
+        if (otherTexts.length > 1) {
+        newElem.appendChild(createP(`If any of the values ${otherTexts.map((t, i) => {
                     if (i < otherTexts.length - 1) return `${codeInline(t)}, `
                     else return `or ${codeInline(t)}`
-                }).join("")} are <strong>truthy</strong>, ${codeInline(booleanExpressionText)} will be ${codeInline("True")}.</p>`
-            : otherTexts.length === 1 ?
-                `<p>If ${codeInline(otherTexts[0])} is <strong>truthy</strong>, ${codeInline(booleanExpressionText)} will be ${codeInline("True")}.</p>`
-                :
-                `<p>If any of the non-boolean values in your boolean expression are <strong>truthy</strong>, ${codeInline(booleanExpressionText)} will be ${codeInline("True")}.</p>`
-        }
-        <h3>Example</h3>
-        <p>The if statement below will not work as expected because ${codeInline("2")} is a number, not a boolean expression:</p>
-    `
+                }).join("")} are <strong>truthy</strong>, ${codeInline(booleanExpressionText)} will be ${codeInline("True")}.`));
+    } else if (otherTexts.length === 1) {
+        newElem.appendChild(createP(`If ${codeInline(otherTexts[0])} is <strong>truthy</strong>, ${codeInline(booleanExpressionText)} will be ${codeInline("True")}.`));
+    } else {
+        newElem.appendChild(createP(`If any of the non-boolean values in your boolean expression are <strong>truthy</strong>, ${codeInline(booleanExpressionText)} will be ${codeInline("True")}.`));
+    }
+
+    newElem.appendChild(createH3("Example"));
+    newElem.appendChild(createP(`The if statement below will not work as expected because ${codeInline("2")} is a number, not a boolean expression:`));
+
     newElem.appendChild(miniIDE(['# Incorrect', ' ', 'guests = 10', '', '# incorrect', 'if guests == 1 or 2:', '    print("We have a room available for this number of guests.")', 'else:', '    print("Sorry, we can\'t fit you all in one room!")']));
     newElem.appendChild(createP(`${codeInline("2")} is a truthy number so Python will always treat it as ${codeInline("True")}. This means that ${codeInline("guests == 1 or 2")} will be ${codeInline("True")} no matter what 
         the value of ${codeInline("guests")} is.`));

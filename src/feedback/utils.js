@@ -189,6 +189,12 @@ export const createH2 = contents => {
     return h2;
 }
 
+export const createH3 = contents => {
+    const h3 = document.createElement("h3");
+    h3.innerHTML = contents;
+    return h3;
+}
+
 export const createUl = items => {
     const ul = document.createElement("ul");
     for (const item of items) {

@@ -1,7 +1,9 @@
 import { assignCompares } from "./miscons/assignCompares";
 import { colonAssigns } from "./miscons/colonAssigns";
 import { compareMultipleWithOr } from "./miscons/compareMultipleWithOr";
-import { ASSIGN_COMPARES, COLON_ASSIGNS, COMPARE_MULTIPLE_WITH_OR, MISCON } from "./utils";
+import { comparisionWithBoolLiteral } from "./miscons/comparisonWithBoolLiteral";
+import { conditionalIsSequence } from "./miscons/conditionalIsSequence";
+import { ASSIGN_COMPARES, COLON_ASSIGNS, COMPARE_MULTIPLE_WITH_OR, COMPARISON_WITH_BOOL_LITERAL, CONDITIONAL_SEQUENCE, MISCON } from "./utils";
 
 export function showFeedback(searchParams) {
     switch (searchParams.get(MISCON)) {
@@ -11,6 +13,10 @@ export function showFeedback(searchParams) {
             return colonAssigns(searchParams);
         case COMPARE_MULTIPLE_WITH_OR:
             return compareMultipleWithOr(searchParams);
+        case COMPARISON_WITH_BOOL_LITERAL:
+            return comparisionWithBoolLiteral(searchParams);
+        case CONDITIONAL_SEQUENCE:
+            return conditionalIsSequence(searchParams);
         default:
             console.log(searchParams.get(MISCON), "not ready yet");
             const gen = document.createElement("div");
