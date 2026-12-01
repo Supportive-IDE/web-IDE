@@ -24,7 +24,7 @@ export const forLoopVarIsLocal = misconInfo => {
         newElem.appendChild(miniIDE(['i = 0 # This definition is not needed', '', 'for i in range(3):', '\tprint(i)']));
         newElem.appendChild(createP("Here is the same example without the extra definition. Run the code. You will see it produces the same output as before."));
         newElem.appendChild(miniIDE(['# Better', '', 'for i in range(3):', '\tprint(i)']));
-    } else { // This is captured by TargetInitialisedOutsideLoop?
+    } else {
         newElem.appendChild(createH1("A for loop changes the value of an existing variable"));
         newElem.appendChild(createP(`The &quot;loop variable&quot; in this ${codeInline("for")} loop is ${loopVariable}:`));
         newElem.appendChild(createCodeBlock(forDefinition));

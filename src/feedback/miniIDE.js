@@ -82,6 +82,48 @@ export const miniIDE = (startingCode = 'print("Hello, World!")') => {
         }
     }
 
+    /**
+     * Handles the terminal UI when an input() prompt is running
+     */
+    const prepareInput = () => {
+        const userIn = document.createElement("p");
+        const input = document.createElement("input");
+        input.setAttribute("id", "userIn");
+        input.setAttribute("type", "text");
+        input.addEventListener("keydown", processInput);
+
+        const label = document.createElement("label");
+        label.setAttribute("for", "userIn");
+        label.innerText = "% ";
+
+        userIn.appendChild(label);
+        userIn.appendChild(input);
+        outputDiv.appendChild(userIn);
+        input.focus();
+    }
+
+    /**
+     * Processes user input. Written with help from Gemini.
+     * @param {Event} event Keyboard event on a user input field
+     */
+    const processInput = (event) => {
+        if (event.key === "Enter") {
+            event.target.remove();
+            addOutput(event.target.value + "\n")
+
+            // Encode text (+ newline for Python's readline) into the shared buffer
+            const encoded = encoder.encode(event.target.value);
+            const byteLength = Math.min(encoded.length, dataArray.length);
+            dataArray.set(encoded.subarray(0, byteLength));
+
+            // Store byte length, flip lock state to 1, and wake the worker
+            Atomics.store(signalArray, 1, byteLength);
+            Atomics.store(signalArray, 0, 1);
+            Atomics.notify(signalArray, 0, 1);
+        }
+
+    }
+
 
 
     /**
@@ -112,7 +154,7 @@ export const miniIDE = (startingCode = 'print("Hello, World!")') => {
                     addOutput(`[Error] ${text}\n`);
                     break;
                 case MSG_TYPE.INPUT_REQ:
-                    // prepareInput();
+                    prepareInput();
                     break;
                 case MSG_TYPE.STATUS:
                     if (status === STATUS.LOADING) {
