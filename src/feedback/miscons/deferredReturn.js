@@ -1,6 +1,6 @@
-import { codeInline } from "./codeDisplay";
-import { miniIDE } from "./miniIDE";
-import { createH1, createH2, createP, LINE_NUMBER } from "./utils"
+import { codeInline } from "../codeDisplay";
+import { miniIDE } from "../miniIDE";
+import { createH1, createH2, createP, LINE_NUMBER } from "../utils";
 
 export const deferredReturn = misconInfo => {
     const lineNumber = misconInfo.has(LINE_NUMBER) ? Number(misconInfo.get(LINE_NUMBER)) : -1;

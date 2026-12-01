@@ -1,10 +1,11 @@
-import { deferredReturn } from "./deferredReturn";
+import { deferredReturn } from "./miscons/deferredReturn";
 import { assignCompares } from "./miscons/assignCompares";
 import { colonAssigns } from "./miscons/colonAssigns";
 import { compareMultipleWithOr } from "./miscons/compareMultipleWithOr";
 import { comparisionWithBoolLiteral } from "./miscons/comparisonWithBoolLiteral";
 import { conditionalIsSequence } from "./miscons/conditionalIsSequence";
-import { ASSIGN_COMPARES, COLON_ASSIGNS, COMPARE_MULTIPLE_WITH_OR, COMPARISON_WITH_BOOL_LITERAL, CONDITIONAL_SEQUENCE, DEFERRED_RETURN, MISCON } from "./utils";
+import { ASSIGN_COMPARES, COLON_ASSIGNS, COMPARE_MULTIPLE_WITH_OR, COMPARISON_WITH_BOOL_LITERAL, CONDITIONAL_SEQUENCE, DEFERRED_RETURN, FOR_LOOP_VAR_IS_LOCAL, MISCON } from "./utils";
+import { forLoopVarIsLocal } from "./miscons/forLoopVarIsLocal";
 
 export function showFeedback(searchParams) {
     switch (searchParams.get(MISCON)) {
@@ -20,6 +21,8 @@ export function showFeedback(searchParams) {
             return conditionalIsSequence(searchParams);
         case DEFERRED_RETURN:
             return deferredReturn(searchParams);
+        case FOR_LOOP_VAR_IS_LOCAL:
+            return forLoopVarIsLocal(searchParams);
         default:
             console.log(searchParams.get(MISCON), "not ready yet");
             const gen = document.createElement("div");
