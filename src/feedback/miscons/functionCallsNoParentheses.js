@@ -6,6 +6,7 @@ import { createH1, createH2, createP, LINE_NUMBER, getParamValue } from "../util
 const funcNameParam = "funcName";
 const funcTypeParam = "funcType";
 
+// Also handles ParenthesesOnlyIfArgument
 export const functionCallsNoParentheses = misconInfo => {
     const lineNumber = misconInfo.has(LINE_NUMBER) ? Number(misconInfo.get(LINE_NUMBER)) : -1;
     const funcName = getParamValue(funcNameParam, "", misconInfo);
