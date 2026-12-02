@@ -4,12 +4,13 @@ import { colonAssigns } from "./miscons/colonAssigns";
 import { compareMultipleWithOr } from "./miscons/compareMultipleWithOr";
 import { comparisionWithBoolLiteral } from "./miscons/comparisonWithBoolLiteral";
 import { conditionalIsSequence } from "./miscons/conditionalIsSequence";
-import { ASSIGN_COMPARES, COLON_ASSIGNS, COMPARE_MULTIPLE_WITH_OR, COMPARISON_WITH_BOOL_LITERAL, CONDITIONAL_SEQUENCE, DEFERRED_RETURN, FOR_LOOP_VAR_IS_LOCAL, FUNCTION_CALL_NO_PARENS, ITERATION_REQUIRES_TWO_LOOPS, LOCAL_VARS_ARE_GLOBAL, LOOP_COUNTER, MISCON, PARENS_ONLY_IF_ARGUMENT } from "./utils";
+import { ASSIGN_COMPARES, COLON_ASSIGNS, COMPARE_MULTIPLE_WITH_OR, COMPARISON_WITH_BOOL_LITERAL, CONDITIONAL_SEQUENCE, DEFERRED_RETURN, FOR_LOOP_VAR_IS_LOCAL, FUNCTION_CALL_NO_PARENS, ITERATION_REQUIRES_TWO_LOOPS, LOCAL_VARS_ARE_GLOBAL, LOOP_COUNTER, MAP_BOOLEAN_TO_IF, MISCON, PARENS_ONLY_IF_ARGUMENT } from "./utils";
 import { forLoopVarIsLocal } from "./miscons/forLoopVarIsLocal";
 import { functionCallsNoParentheses } from "./miscons/functionCallsNoParentheses";
 import { iterationRequiresTwoLoops } from "./miscons/iterationRequiresTwoLoops";
 import { localVariablesAreGlobal } from "./miscons/localVariablesAreGlobal";
 import { loopCounter } from "./miscons/loopCounter";
+import { mapToBooleanWithIf } from "./miscons/mapToBooleanWithIf";
 
 export function showFeedback(searchParams) {
     switch (searchParams.get(MISCON)) {
@@ -36,6 +37,8 @@ export function showFeedback(searchParams) {
             return localVariablesAreGlobal(searchParams);
         case LOOP_COUNTER:
             return loopCounter(searchParams);
+        case MAP_BOOLEAN_TO_IF:
+            return mapToBooleanWithIf(searchParams);
         default:
             console.log(searchParams.get(MISCON), "not ready yet");
             const gen = document.createElement("div");
