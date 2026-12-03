@@ -8,7 +8,7 @@ import { v4 as uuidV4 } from 'uuid';
 
 const UNREGISTERED = "unregistered";
 const ID_STORE = "side-clientID";
-const VERSION_ID = "TEST";
+const VERSION_ID = "1.0.0"; // Beginning from the switch to Pyodide, and making logging opt in
 
 //#region enums
 class Status {

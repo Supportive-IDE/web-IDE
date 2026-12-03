@@ -15,6 +15,9 @@ This web-based simple Python IDE uses [SIDE-lib](https://github.com/Supportive-I
 
 Note: This repo is setup to be hosted from a `docs` folder on GitHub pages. You can change the name of the build folder by modifiying `build.outDir` in `vite.config.js`.
 
+### A note about logging
+Logging is disabled by default. When enabled, our hosted version of this IDE logs information about detected misconceptions to help us improve detection and feedback. Logging is enabled by adding `?log=true` to the URL of the IDE. If you are hosting your own version, logging will not work as our server information is not included in this repo. 
+
 ## Code Samples
 Below you will find code samples containing each of the misconception indicators that SIDE-lib (V2) currently provides feedback for.
 
