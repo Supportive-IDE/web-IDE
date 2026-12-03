@@ -568,7 +568,7 @@ export class Logger {
     static getInstance() {
         const queryString = window.location.search;
         const urlParams = new URLSearchParams(queryString);
-        const isActive = !urlParams.has("log") || urlParams.get("log") === false;
+        const isActive = urlParams.has("log") && urlParams.get("log") === "true";
         console.log("Logging is active?", isActive);
         if (!Logger.#instance) {
             Logger.#instance = new Logger(isActive);
