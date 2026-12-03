@@ -1,6 +1,6 @@
 import { codeInline, createCodeBlock } from "../codeDisplay";
 import { miniIDE } from "../miniIDE";
-import { createH1, createH2, createP, LINE_NUMBER, findAndConvertUrlParam, createH3 } from "../utils";
+import { createH1, createH2, createP, findAndConvertUrlParam, createH3 } from "../utils";
 
 
 /** URL params */
@@ -35,7 +35,6 @@ const expressionType = {
 
 export const printSameAsReturn = misconInfo => {
     const v = findAndConvertUrlParam(misconInfo, variant);
-    const lineNumber = misconInfo.has(LINE_NUMBER) ? Number(misconInfo.get(LINE_NUMBER)): -1;
 
     const newElem = document.createElement("div");
     newElem.classList.add("guidance");
@@ -45,24 +44,66 @@ export const printSameAsReturn = misconInfo => {
     } else if (v === "UnusedReturn") {
         fillInUnusedReturn(newElem, misconInfo);
     } else {
-
+        newElem.appendChild(createH1("Oops! Something went wrong..."));
     }
 
     return newElem;
 }
 
 const fillInUnusedReturn = (elem, searchParams) => {
-    const expressionType = findAndConvertUrlParam(searchParams, expressionUnusedType);
+    const expType = findAndConvertUrlParam(searchParams, expressionUnusedType);
     const expressionText = findAndConvertUrlParam(searchParams, expressionUnusedText);
     const isPrintsAndReturns = searchParams.has(isFuncPrintsAndReturns);
 
     // Heading
     elem.appendChild(createH1(`The return value of ${codeInline(expressionText + "()")} is not used`));
     // Help summary
+    if (expType === expressionType.builtInFunction) {
+        elem.appendChild(createP(`${codeInline(expressionText + "()")} returns a value by that value is not used when the function is called, so it will 
+        be lost. Look up ${codeInline(expressionText + "()")} in the docs to see examples of how to use it.`));
+    } else if (isPrintsAndReturns) {
+        elem.appendChild(createP(`The ${codeInline(expressionText + "()")} function returns a value and prints it to the terminal. If the return value is 
+        not needed, then the return can be deleted—the function will still print. If you would like to print AND return, then it is better to print 
+        the returned value from outside the function.`))
+    } else {
+        elem.appendChild(createP(`The ${codeInline(expressionText + "()")} function returns a value but that value is not saved or used when the function is 
+        called, so the result of the call will be lost.`));
+    }
 
     // example - N/A
 
     // interactive
+    if (isPrintsAndReturns) {
+        elem.appendChild(createH2("Example"));
+        elem.appendChild(createP("Read the code below:"));
+        elem.appendChild(miniIDE(['def is_valid_password(pwd):','\tif len(pwd) > 3 and pwd != "123456":',
+                                    '\t\tprint("Your password is valid!")','\t\treturn True','\telse:',
+                                    '\t\tprint("Not a valid password!")','\t\treturn False','',
+                                    'password = input("Choose a password: ")', 'is_valid_password(password)']));
+        elem.appendChild(createP(`${codeInline("is_valid_password()")} prints a message before returning a 
+            value. The function is called on line 10 but the value is not saved to a variable, so it is lost.`));
+        elem.appendChild(createP(`${codeInline("is_valid_password()")} is trying to do two things at once: (1) print a message for 
+            the user, and (2) return a value. The code can be improved by making sure ${codeInline("is_valid_password()")} only 
+            does one thing. The best approach is to remove the print statement from the function. The rest of the code can  
+            decide what to print depending on the returned value:`));
+        elem.appendChild(miniIDE(['def is_valid_password(pwd):','\tif len(pwd) > 3 and pwd != "123456":',
+                                    '\t\treturn True','\telse:',
+                                    '\t\treturn False','',
+                                    'password = input("Choose a password: ")', 'check = is_valid_password(password)',
+                                    'if check:', '\tprint("Your password is valid!")',
+                                    'else:','\tprint("Your password is invalid!")']));
+
+    } else if (expType !== expressionType.builtInFunction) {
+        elem.appendChild(createH2("Example"));
+        elem.appendChild(createP("Read the code below:"));
+        elem.appendChild(miniIDE(['def square(num):','\treturn num * num', '', 'square(2)']));
+        elem.appendChild(createP(`The ${codeInline("square()")} function returns a number. The function is called on line 3, where 
+            it is passed 2 as an argument. The result of the function call will be 4 (${codeInline("2 * 2")}) but 
+            the value is not saved so it is lost. A simple way to save the value is to assign it to a variable:`));
+        elem.appendChild(miniIDE(['def square(num):','\treturn num * num', '', 'my_var = square(2)']));
+        elem.appendChild(createP(`You can also pass the returned value to a function, such as ${codeInline("print()")}:`));
+        elem.appendChild(miniIDE(['def square(num):','\treturn num * num', '', 'print(square(2))']));
+    }
 }
 
 const fillInAssignedNone = (elem, searchParams) => {
@@ -79,7 +120,7 @@ const fillInAssignedNone = (elem, searchParams) => {
     const addDetail = p => {
         switch (assignedNoneUsage) {
             case usage.print:
-                p.innerHTML += `Passing ${codeInline(expressionText)} to the ${codeInline("print()")} function will 
+                p.innerHTML += ` Passing ${codeInline(expressionText)} to the ${codeInline("print()")} function will 
                 print ${codeInline("None")} in the terminal.`;
                 if (funcPrints) {
                     p.innerHTML += ` The ${codeInline(`${expressionText.split("(")[0]}()`)} function already prints a value 
@@ -87,33 +128,33 @@ const fillInAssignedNone = (elem, searchParams) => {
                 }
                 break;
             case usage.assignment:
-                p.innerHTML += `This means the value of ${codeInline(expressionText)} will be ${codeInline("None")} so ${assignedNoneTarget !== "undefined" ? codeInline(assignedNoneTarget) : "the variable it is assigned to"} will be ${codeInline("None")} too.`;
+                p.innerHTML += ` This means the value of ${codeInline(expressionText)} will be ${codeInline("None")} so ${assignedNoneTarget !== "undefined" ? codeInline(assignedNoneTarget) : "the variable it is assigned to"} will be ${codeInline("None")} too.`;
                 if (funcPrints) {
-                    p.innerHTML += `One way to fix this is to edit ${codeInline(`${expressionText.split("(")[0]}()`)} so that it returns the value instead of printing it.`;
-                    p.innerHTML += ` Another option is to call ${codeInline(`${expressionText.split("(")[0]}()`)} without assigning it to a variable.`;
+                    p.innerHTML += ` One way to fix this is to edit ${codeInline(`${expressionText.split("(")[0]}()`)} so that it returns the value instead of printing it.`;
+                    p.innerHTML += `  Another option is to call ${codeInline(`${expressionText.split("(")[0]}()`)} without assigning it to a variable.`;
                 }
                 break;
             case usage.comparison:
-                p.innerHTML += `To fix this,  
+                p.innerHTML += ` To fix this,  
                 edit ${codeInline(`${expressionText.split("(")[0]}()`)} so that it returns the value instead of printing it.`;
                 break;
             case usage.functionArgument:
-                p.innerHTML += `As a result, the value of the argument that ${codeInline(expressionText)}is passed to will be ${codeInline("None")}.`;
+                p.innerHTML += ` As a result, the value of the argument that ${codeInline(expressionText)}is passed to will be ${codeInline("None")}.`;
                 if (funcPrints) {
                     p.innerHTML += ` If you were expecting ${assignedNoneTarget !== "undefined" ? codeInline(assignedNoneTarget) : "the argument"} to have the value currently printed to the terminal, then you 
                 can modify ${codeInline(`${expressionText.split("(")[0]}()`)} to return the value instead of printing it.`
                 }
                 break;
             case usage.return:
-                p.innerHTML += `This means the value of ${codeInline(expressionText)} will be ${codeInline("None")}, which in turn means the return statement that calls ${codeInline(expressionText)} will also have no value.`
+                p.innerHTML += ` This means the value of ${codeInline(expressionText)} will be ${codeInline("None")}, which in turn means the return statement that calls ${codeInline(expressionText)} will also have no value.`
                 break;
             default:
-                p.innerHTML += `This means the value of ${codeInline(expressionText)} will be ${codeInline("None")}.`;
+                p.innerHTML += ` This means the value of ${codeInline(expressionText)} will be ${codeInline("None")}.`;
         }
     }
     
     if (expressionText.indexOf("print(") === 0) {
-        const newP = createP(`The ${codeInline("print()")} function prints a message but it does not have a value.`);
+        const newP = createP(` The ${codeInline("print()")} function prints a message but it does not have a value.`);
         // get Detail
         addDetail(newP);
 
@@ -138,7 +179,7 @@ const fillInAssignedNone = (elem, searchParams) => {
         elem.appendChild(createH2("Example"));
         elem.appendChild(createP("Here is a similar example:"));
         elem.appendChild(createCodeBlock(['# Incorrect', '', 'def times_two(num):', '\tresult = num * 2', '\tprint(result)', '', '', 'double = times_two(5)']));
-        elem.appendChild(createP(`${codeInline("times_two()")} prints but doesn&apos;t return so the value of ${codeInline("double")} will be ${codeInline("double")}. Replacing the ${codeInline("print()")} with 
+        elem.appendChild(createP(`${codeInline("times_two()")} prints but doesn&apos;t return so the value of ${codeInline("double")} will be ${codeInline("None")}. Replacing the ${codeInline("print()")} with 
                     a ${codeInline("return")} fixes the issue:`));
         elem.appendChild(createCodeBlock(['# Correct', '', 'def times_two(num):', '\tresult = num * 2', '\treturn result', '', '', 'double = times_two(5)']));
     }
@@ -198,7 +239,7 @@ const buildAssignedNoneInteractive = (elem, usageForm, isPrint, target) => {
         
         elem.appendChild(createP(`The ${codeInline("check_password_length()")} function does not return anything 
         but it does print a message. When the code runs, two statements are printed: &quot;Valid length&quot; and &quot;None&quot;. The 
-        problem is on line 7, where the function call is assigned to ${codeInline("result")}. The function has no return so the value 
+        problem is on line 9, where the function call is assigned to ${codeInline("result")}. The function has no return so the value 
         of ${codeInline("result")} will be ${codeInline("None")}.`));
 
         elem.appendChild(createH3("Option 1"));
@@ -264,7 +305,7 @@ const buildAssignedNoneInteractive = (elem, usageForm, isPrint, target) => {
     }
 
     const caseNotPrintPassed = () => {
-        if (isPrint) {
+        //if (isPrint) {
             elem.appendChild(createH2("Example"));
 
             elem.appendChild(createP("Read and run the code below. Try entering a name in all lowercase:"));
@@ -278,7 +319,7 @@ const buildAssignedNoneInteractive = (elem, usageForm, isPrint, target) => {
 
             elem.appendChild(miniIDE([`def format_name(name):`, `\treturn name.capitalize()`, '', 'def greeting(name):', '\tprint("Hello", name)', '', 'name = input("What\'s your name? ")', 'formatted = format_name(name)', 'greeting(formatted)']));    
 
-        }
+        //}
     }
 
     const casePrintComparison = () => {
@@ -332,10 +373,6 @@ const buildAssignedNoneInteractive = (elem, usageForm, isPrint, target) => {
     }
 
     const casePrinted = () => {
-        elem.appendChild(createH2());
-        elem.appendChild(createP());
-        elem.appendChild(createCodeBlock());
-        elem.appendChild(miniIDE());
 
         elem.appendChild(createH2("How to fix this?"));
         elem.appendChild(createP(`Call the function by itself, not from inside ${codeInline("print()")}.`));
@@ -397,7 +434,6 @@ const buildAssignedNoneInteractive = (elem, usageForm, isPrint, target) => {
                 caseNotPrintPassed();
                 break;
             case usage.return:
-                casePrintReturn();
                 break;
         }
     }
